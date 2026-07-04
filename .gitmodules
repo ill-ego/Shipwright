@@ -1,6 +1,6 @@
 [submodule "libultraship"]
 	path = libultraship
-	url = https://github.com/kenix3/libultraship.git
+	url = https://github.com/ill-ego/libultraship.git
 	branch = port-maintenance
 [submodule "ZAPDTR"]
 	path = ZAPDTR
