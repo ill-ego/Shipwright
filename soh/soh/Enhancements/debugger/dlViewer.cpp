@@ -288,8 +288,7 @@ static void TextureInspectorCollectTexturesFromDisplayList(const std::string& di
     }
 }
 
-static void TextureInspectorAddDisplayListPath(const char* displayListName,
-                                               std::vector<std::string>& foundDisplayLists,
+static void TextureInspectorAddDisplayListPath(const char* displayListName, std::vector<std::string>& foundDisplayLists,
                                                std::set<std::string>& seenDisplayLists) {
     if (displayListName == nullptr || displayListName[0] == '\0') {
         return;
@@ -325,8 +324,7 @@ static bool TextureInspectorLooksLikeHostDisplayListPointer(uintptr_t rawPointer
 static void TextureInspectorCollectActorScopeFromRawDisplayList(
     Gfx* displayList, std::vector<std::string>& foundTextures, std::set<std::string>& seenTextures,
     std::vector<std::string>& foundDisplayLists, std::set<std::string>& seenDisplayLists,
-    std::set<uintptr_t>& visitedRawDisplayLists, std::set<std::string>& visitedNamedDisplayLists,
-    int depth = 0) {
+    std::set<uintptr_t>& visitedRawDisplayLists, std::set<std::string>& visitedNamedDisplayLists, int depth = 0) {
     if (displayList == nullptr || depth > 16) {
         return;
     }
@@ -396,17 +394,18 @@ static void TextureInspectorCollectActorScopeFromRawDisplayList(
             const uintptr_t childRawAddress = static_cast<uintptr_t>(gfx->words.w1);
             if (TextureInspectorLooksLikeHostDisplayListPointer(childRawAddress)) {
                 TextureInspectorCollectActorScopeFromRawDisplayList(
-                    reinterpret_cast<Gfx*>(childRawAddress), foundTextures, seenTextures,
-                    foundDisplayLists, seenDisplayLists, visitedRawDisplayLists,
-                    visitedNamedDisplayLists, depth + 1);
+                    reinterpret_cast<Gfx*>(childRawAddress), foundTextures, seenTextures, foundDisplayLists,
+                    seenDisplayLists, visitedRawDisplayLists, visitedNamedDisplayLists, depth + 1);
             }
         }
     }
 }
 
-static void TextureInspectorCollectActorScopeFromCommandSpan(
-    Gfx* begin, Gfx* end, std::vector<std::string>& foundTextures, std::set<std::string>& seenTextures,
-    std::vector<std::string>& foundDisplayLists, std::set<std::string>& seenDisplayLists) {
+static void TextureInspectorCollectActorScopeFromCommandSpan(Gfx* begin, Gfx* end,
+                                                             std::vector<std::string>& foundTextures,
+                                                             std::set<std::string>& seenTextures,
+                                                             std::vector<std::string>& foundDisplayLists,
+                                                             std::set<std::string>& seenDisplayLists) {
     if (begin == nullptr || end == nullptr || end < begin) {
         return;
     }
@@ -473,9 +472,8 @@ static void TextureInspectorCollectActorScopeFromCommandSpan(
             if (TextureInspectorLooksLikeHostDisplayListPointer(childRawAddress)) {
                 gTextureInspectorActorScopeRawGdlRoots++;
                 TextureInspectorCollectActorScopeFromRawDisplayList(
-                    reinterpret_cast<Gfx*>(childRawAddress), foundTextures, seenTextures,
-                    foundDisplayLists, seenDisplayLists, visitedRawDisplayLists,
-                    visitedDisplayLists);
+                    reinterpret_cast<Gfx*>(childRawAddress), foundTextures, seenTextures, foundDisplayLists,
+                    seenDisplayLists, visitedRawDisplayLists, visitedDisplayLists);
             }
         }
     }
@@ -502,8 +500,7 @@ extern "C" void TextureInspectorActorDrawScopeEnd(Actor* actor, Gfx* opaEnd, Gfx
     }
 
     const uintptr_t actorAddress = reinterpret_cast<uintptr_t>(actor);
-    if (!gTextureInspectorHasCapturedActorTarget ||
-        actorAddress != gTextureInspectorCapturedActorTarget.actorAddress) {
+    if (!gTextureInspectorHasCapturedActorTarget || actorAddress != gTextureInspectorCapturedActorTarget.actorAddress) {
         gTextureInspectorActorScopeArmed = false;
         return;
     }
@@ -524,10 +521,10 @@ extern "C" void TextureInspectorActorDrawScopeEnd(Actor* actor, Gfx* opaEnd, Gfx
     gTextureInspectorActorScopeRawGdlRoots = 0;
     gTextureInspectorActorScopeRawGdlVisited = 0;
 
-    TextureInspectorCollectActorScopeFromCommandSpan(
-        gTextureInspectorActorScopeOpaStart, opaEnd, textures, seenTextures, displayLists, seenDisplayLists);
-    TextureInspectorCollectActorScopeFromCommandSpan(
-        gTextureInspectorActorScopeXluStart, xluEnd, textures, seenTextures, displayLists, seenDisplayLists);
+    TextureInspectorCollectActorScopeFromCommandSpan(gTextureInspectorActorScopeOpaStart, opaEnd, textures,
+                                                     seenTextures, displayLists, seenDisplayLists);
+    TextureInspectorCollectActorScopeFromCommandSpan(gTextureInspectorActorScopeXluStart, xluEnd, textures,
+                                                     seenTextures, displayLists, seenDisplayLists);
 
     gTextureInspectorActorScopeTextures = std::move(textures);
     gTextureInspectorActorScopeDisplayLists = std::move(displayLists);
@@ -702,8 +699,8 @@ static std::vector<std::string> TextureInspectorGetRuntimeDisplayListSnapshot(in
     return snapshot;
 }
 
-static std::vector<std::string> TextureInspectorSubtractSnapshot(
-    const std::vector<std::string>& target, const std::vector<std::string>& baseline) {
+static std::vector<std::string> TextureInspectorSubtractSnapshot(const std::vector<std::string>& target,
+                                                                 const std::vector<std::string>& baseline) {
     std::set<std::string> baselineSet(baseline.begin(), baseline.end());
     std::vector<std::string> difference;
 
@@ -716,11 +713,9 @@ static std::vector<std::string> TextureInspectorSubtractSnapshot(
     return difference;
 }
 
-
 static std::string TextureInspectorToLower(std::string value) {
-    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return value;
 }
 
@@ -760,9 +755,9 @@ static std::string TextureInspectorJoinReasons(const std::vector<std::string>& r
     return joined;
 }
 
-static std::vector<TextureInspectorRankedCandidate> TextureInspectorRankDifferentialCandidates(
-    const std::vector<std::string>& textures,
-    const std::vector<std::string>& displayLists) {
+static std::vector<TextureInspectorRankedCandidate>
+TextureInspectorRankDifferentialCandidates(const std::vector<std::string>& textures,
+                                           const std::vector<std::string>& displayLists) {
     std::set<std::string> texturesReferencedByNewDisplayLists;
     std::map<std::string, int> resourceGroupCounts;
 
@@ -777,8 +772,7 @@ static std::vector<TextureInspectorRankedCandidate> TextureInspectorRankDifferen
         std::set<std::string> seenTextures;
         std::set<std::string> visitedDisplayLists;
 
-        TextureInspectorCollectTexturesFromDisplayList(
-            displayListPath, dlTextures, seenTextures, visitedDisplayLists);
+        TextureInspectorCollectTexturesFromDisplayList(displayListPath, dlTextures, seenTextures, visitedDisplayLists);
 
         texturesReferencedByNewDisplayLists.insert(dlTextures.begin(), dlTextures.end());
     }
@@ -833,8 +827,7 @@ static std::vector<TextureInspectorRankedCandidate> TextureInspectorRankDifferen
             candidate.reasons.push_back("shadow utility texture");
         }
 
-        if (lowerPath.find("glow") != std::string::npos ||
-            lowerPath.find("flare") != std::string::npos ||
+        if (lowerPath.find("glow") != std::string::npos || lowerPath.find("flare") != std::string::npos ||
             lowerPath.find("effect") != std::string::npos) {
             candidate.score -= 10;
             candidate.reasons.push_back("effect-like texture");
@@ -852,8 +845,7 @@ static std::vector<TextureInspectorRankedCandidate> TextureInspectorRankDifferen
             candidate.reasons.push_back("palette/TLUT companion");
         }
 
-        if (path.rfind("scenes/", 0) == 0 &&
-            !texturesReferencedByNewDisplayLists.contains(path)) {
+        if (path.rfind("scenes/", 0) == 0 && !texturesReferencedByNewDisplayLists.contains(path)) {
             candidate.score -= 8;
             candidate.reasons.push_back("unassociated scene texture");
         }
@@ -979,9 +971,7 @@ static std::vector<TextureInspectorActorScreenCandidate> TextureInspectorFindScr
             // focus point sits directly over the parent character. Prefer the visible
             // parent for Item/Action and Misc helper children.
             const bool isLikelyHelperChild =
-                actor->parent != nullptr &&
-                actor->parent->draw != nullptr &&
-                actor->parent->isDrawn &&
+                actor->parent != nullptr && actor->parent->draw != nullptr && actor->parent->isDrawn &&
                 (actor->category == ACTORCAT_ITEMACTION || actor->category == ACTORCAT_MISC);
 
             if (actor->draw != nullptr && actor->isDrawn && !isLikelyHelperChild) {
@@ -989,8 +979,8 @@ static std::vector<TextureInspectorActorScreenCandidate> TextureInspectorFindScr
                 s16 screenY = 0;
                 Actor_GetScreenPos(gPlayState, actor, &screenX, &screenY);
 
-                const bool onScreen = screenX >= 0 && screenX <= SCREEN_WIDTH &&
-                                      screenY >= 0 && screenY <= SCREEN_HEIGHT;
+                const bool onScreen =
+                    screenX >= 0 && screenX <= SCREEN_WIDTH && screenY >= 0 && screenY <= SCREEN_HEIGHT;
 
                 if (onScreen) {
                     const float dx = static_cast<float>(screenX) - centerX;
@@ -1085,10 +1075,8 @@ static void TextureInspectorCaptureBaselineFromRuntime() {
     gTextureInspectorBaselineDisplayLists = TextureInspectorGetRuntimeDisplayListSnapshot();
 
     gTextureInspectorLastStatus =
-        "Captured differential baseline: " +
-        std::to_string(gTextureInspectorBaselineTextures.size()) +
-        " texture(s), " +
-        std::to_string(gTextureInspectorBaselineDisplayLists.size()) +
+        "Captured differential baseline: " + std::to_string(gTextureInspectorBaselineTextures.size()) +
+        " texture(s), " + std::to_string(gTextureInspectorBaselineDisplayLists.size()) +
         " display list(s). Now face the target and press F8.";
 }
 
@@ -1108,10 +1096,8 @@ static void TextureInspectorCaptureDifferentialFromRuntime() {
     gTextureInspectorUseDifferentialSnapshot = true;
 
     gTextureInspectorLastStatus =
-        "Differential target captured: " +
-        std::to_string(gTextureInspectorDifferentialTextures.size()) +
-        " new texture(s), " +
-        std::to_string(gTextureInspectorDifferentialDisplayLists.size()) +
+        "Differential target captured: " + std::to_string(gTextureInspectorDifferentialTextures.size()) +
+        " new texture(s), " + std::to_string(gTextureInspectorDifferentialDisplayLists.size()) +
         " new display list(s).";
 }
 
@@ -1134,11 +1120,8 @@ static void TextureInspectorCaptureRuntimeSnapshot() {
     gTextureInspectorUseDifferentialSnapshot = false;
 
     gTextureInspectorLastStatus =
-        "Captured runtime snapshot: " +
-        std::to_string(gTextureInspectorFrozenRuntimeTextures.size()) +
-        " texture(s), " +
-        std::to_string(gTextureInspectorFrozenRuntimeDisplayLists.size()) +
-        " display list(s).";
+        "Captured runtime snapshot: " + std::to_string(gTextureInspectorFrozenRuntimeTextures.size()) +
+        " texture(s), " + std::to_string(gTextureInspectorFrozenRuntimeDisplayLists.size()) + " display list(s).";
 }
 
 static void TextureInspectorClearFrozenRuntimeSnapshot() {
@@ -1165,10 +1148,8 @@ static void TextureInspectorStartBurstCapture(TextureInspectorBurstCapturePurpos
         purposeLabel = "differential target";
     }
 
-    gTextureInspectorLastStatus =
-        std::string("Burst capture started for ") + purposeLabel + ": collecting " +
-        std::to_string(gTextureInspectorBurstCaptureFrameCount) +
-        " frame(s) of rendering.";
+    gTextureInspectorLastStatus = std::string("Burst capture started for ") + purposeLabel + ": collecting " +
+                                  std::to_string(gTextureInspectorBurstCaptureFrameCount) + " frame(s) of rendering.";
 }
 
 static void TextureInspectorAdvanceBurstCapture() {
@@ -1184,11 +1165,9 @@ static void TextureInspectorAdvanceBurstCapture() {
                 TextureInspectorCaptureBaselineFromRuntime();
                 break;
             case TextureInspectorBurstCapturePurpose::DifferentialTarget:
-                if (gTextureInspectorBaselineTextures.empty() &&
-                    gTextureInspectorBaselineDisplayLists.empty()) {
+                if (gTextureInspectorBaselineTextures.empty() && gTextureInspectorBaselineDisplayLists.empty()) {
                     TextureInspectorCaptureRuntimeSnapshot();
-                    gTextureInspectorLastStatus +=
-                        " No baseline existed, so F8 produced a normal frozen snapshot.";
+                    gTextureInspectorLastStatus += " No baseline existed, so F8 produced a normal frozen snapshot.";
                 } else {
                     TextureInspectorCaptureDifferentialFromRuntime();
                 }
@@ -1218,9 +1197,8 @@ static void TextureInspectorPollCaptureHotkey() {
             TextureInspectorCaptureScreenCenterActorTarget();
         }
 
-        TextureInspectorStartBurstCapture(
-            controlHeld ? TextureInspectorBurstCapturePurpose::Baseline
-                        : TextureInspectorBurstCapturePurpose::DifferentialTarget);
+        TextureInspectorStartBurstCapture(controlHeld ? TextureInspectorBurstCapturePurpose::Baseline
+                                                      : TextureInspectorBurstCapturePurpose::DifferentialTarget);
         return;
     }
 #endif
@@ -1231,15 +1209,11 @@ static void TextureInspectorPollCaptureHotkey() {
 }
 
 static void RegisterTextureInspectorHotkeyHook() {
-    COND_HOOK(OnGameFrameUpdate, CVAR_TEXTURE_INSPECTOR_HOTKEY_VALUE, []() {
-        TextureInspectorPollCaptureHotkey();
-    });
+    COND_HOOK(OnGameFrameUpdate, CVAR_TEXTURE_INSPECTOR_HOTKEY_VALUE, []() { TextureInspectorPollCaptureHotkey(); });
 }
 
-static RegisterShipInitFunc textureInspectorHotkeyInitFunc(
-    RegisterTextureInspectorHotkeyHook,
-    { CVAR_TEXTURE_INSPECTOR_HOTKEY }
-);
+static RegisterShipInitFunc textureInspectorHotkeyInitFunc(RegisterTextureInspectorHotkeyHook,
+                                                           { CVAR_TEXTURE_INSPECTOR_HOTKEY });
 
 static void TextureInspectorReloadRuntimeTextures(const std::vector<std::string>& texturePaths) {
     size_t reloadCount = 0;
@@ -1275,9 +1249,8 @@ static void DrawTextureInspectorActorTargetPanel() {
     if (ImGui::SmallButton("Capture Centre Actor##TextureInspectorCaptureCentreActor")) {
         TextureInspectorCaptureScreenCenterActorTarget();
         if (gTextureInspectorHasCapturedActorTarget) {
-            gTextureInspectorLastStatus =
-                "Captured best centre-target actor: ID " +
-                std::to_string(gTextureInspectorCapturedActorTarget.actorId) + ".";
+            gTextureInspectorLastStatus = "Captured best centre-target actor: ID " +
+                                          std::to_string(gTextureInspectorCapturedActorTarget.actorId) + ".";
         } else {
             gTextureInspectorLastStatus = "No drawn on-screen actor candidate found.";
         }
@@ -1290,18 +1263,19 @@ static void DrawTextureInspectorActorTargetPanel() {
         const auto& target = gTextureInspectorCapturedActorTarget;
         ImGui::Separator();
         ImGui::Text("Captured target: [%s] actor ID %d (0x%04X)",
-                    TextureInspectorActorTargetConfidence(target.centerDistancePx),
-                    target.actorId, static_cast<unsigned int>(target.actorId & 0xFFFF));
+                    TextureInspectorActorTargetConfidence(target.centerDistancePx), target.actorId,
+                    static_cast<unsigned int>(target.actorId & 0xFFFF));
         ImGui::Text("Category: %s (%d) | Params: %d (0x%04X) | Room: %d",
-                    TextureInspectorActorCategoryName(target.category), target.category,
-                    target.params, static_cast<unsigned int>(target.params & 0xFFFF), target.room);
-        ImGui::Text("Screen: (%d, %d) | Centre distance: %.1f px | World distance: %.1f",
-                    target.screenX, target.screenY, target.centerDistancePx, target.worldDistance);
+                    TextureInspectorActorCategoryName(target.category), target.category, target.params,
+                    static_cast<unsigned int>(target.params & 0xFFFF), target.room);
+        ImGui::Text("Screen: (%d, %d) | Centre distance: %.1f px | World distance: %.1f", target.screenX,
+                    target.screenY, target.centerDistancePx, target.worldDistance);
         ImGui::Text("Actor address: %p", reinterpret_cast<void*>(target.actorAddress));
         ImGui::TextDisabled(
             "Targeting radius %.0f px: foreground actors outrank Background/Item/Misc candidates inside this radius.",
             kTextureInspectorActorTargetRadiusPx);
-        ImGui::TextDisabled("Helper Item/Action and Misc child actors are skipped when their visible parent is available.");
+        ImGui::TextDisabled(
+            "Helper Item/Action and Misc child actors are skipped when their visible parent is available.");
     } else {
         ImGui::Text("Captured target: none yet.");
     }
@@ -1317,31 +1291,27 @@ static void DrawTextureInspectorActorTargetPanel() {
         if (!scopeMatchesTarget) {
             ImGui::Text("Waiting for the captured actor to draw after target selection...");
         } else {
-            ImGui::Text("Captured directly from this actor's POLY_OPA/POLY_XLU command spans: %zu texture(s), %zu named display list(s).",
-                        gTextureInspectorActorScopeTextures.size(),
-                        gTextureInspectorActorScopeDisplayLists.size());
+            ImGui::Text("Captured directly from this actor's POLY_OPA/POLY_XLU command spans: %zu texture(s), %zu "
+                        "named display list(s).",
+                        gTextureInspectorActorScopeTextures.size(), gTextureInspectorActorScopeDisplayLists.size());
             ImGui::TextDisabled(
                 "Span diagnostics: OPA %zu cmd(s), XLU %zu cmd(s), %zu raw G_DL root(s), %zu raw DList(s) traversed.",
-                gTextureInspectorActorScopeOpaCommandCount,
-                gTextureInspectorActorScopeXluCommandCount,
-                gTextureInspectorActorScopeRawGdlRoots,
-                gTextureInspectorActorScopeRawGdlVisited);
+                gTextureInspectorActorScopeOpaCommandCount, gTextureInspectorActorScopeXluCommandCount,
+                gTextureInspectorActorScopeRawGdlRoots, gTextureInspectorActorScopeRawGdlVisited);
 
             if (ImGui::SmallButton("Copy Actor Resources##TextureInspectorCopyActorResources")) {
                 std::string joined = TextureInspectorJoinPaths(gTextureInspectorActorScopeTextures, false);
                 ImGui::SetClipboardText(joined.c_str());
-                gTextureInspectorLastStatus =
-                    "Copied " + std::to_string(gTextureInspectorActorScopeTextures.size()) +
-                    " actor-scoped resource path(s).";
+                gTextureInspectorLastStatus = "Copied " + std::to_string(gTextureInspectorActorScopeTextures.size()) +
+                                              " actor-scoped resource path(s).";
             }
 
             ImGui::SameLine();
             if (ImGui::SmallButton("Copy Actor Alt Paths##TextureInspectorCopyActorAltPaths")) {
                 std::string joined = TextureInspectorJoinPaths(gTextureInspectorActorScopeTextures, true);
                 ImGui::SetClipboardText(joined.c_str());
-                gTextureInspectorLastStatus =
-                    "Copied " + std::to_string(gTextureInspectorActorScopeTextures.size()) +
-                    " actor-scoped alt path(s).";
+                gTextureInspectorLastStatus = "Copied " + std::to_string(gTextureInspectorActorScopeTextures.size()) +
+                                              " actor-scoped alt path(s).";
             }
 
             ImGui::SameLine();
@@ -1378,8 +1348,8 @@ static void DrawTextureInspectorActorTargetPanel() {
                         ImGui::SetClipboardText(path.c_str());
                     }
                     ImGui::SameLine();
-                    if (ImGui::SmallButton(("Select DL##TextureInspectorActorScopeSelectDL" +
-                                            std::to_string(i)).c_str())) {
+                    if (ImGui::SmallButton(
+                            ("Select DL##TextureInspectorActorScopeSelectDL" + std::to_string(i)).c_str())) {
                         activeDisplayList = path;
                         gTextureInspectorLastStatus = "Selected actor-scoped display list: " + path;
                     }
@@ -1400,14 +1370,13 @@ static void DrawTextureInspectorActorTargetPanel() {
 
         for (size_t i = 0; i < limit; i++) {
             const auto& candidate = gTextureInspectorLiveActorCandidates[i];
-            ImGui::Text("%zu. [%s] ID %d (0x%04X) | %s | tier %d | centre %.1f px | world %.1f",
-                        i + 1, TextureInspectorActorTargetConfidence(candidate.centerDistancePx),
-                        candidate.actorId, static_cast<unsigned int>(candidate.actorId & 0xFFFF),
+            ImGui::Text("%zu. [%s] ID %d (0x%04X) | %s | tier %d | centre %.1f px | world %.1f", i + 1,
+                        TextureInspectorActorTargetConfidence(candidate.centerDistancePx), candidate.actorId,
+                        static_cast<unsigned int>(candidate.actorId & 0xFFFF),
                         TextureInspectorActorCategoryName(candidate.category),
-                        TextureInspectorActorTargetTier(candidate.category),
-                        candidate.centerDistancePx, candidate.worldDistance);
-            ImGui::Text("   screen (%d, %d), params 0x%04X, room %d, address %p",
-                        candidate.screenX, candidate.screenY,
+                        TextureInspectorActorTargetTier(candidate.category), candidate.centerDistancePx,
+                        candidate.worldDistance);
+            ImGui::Text("   screen (%d, %d), params 0x%04X, room %d, address %p", candidate.screenX, candidate.screenY,
                         static_cast<unsigned int>(candidate.params & 0xFFFF), candidate.room,
                         reinterpret_cast<void*>(candidate.actorAddress));
         }
@@ -1433,9 +1402,8 @@ static void DrawTextureInspectorRankedCandidates() {
 
     std::vector<std::string> likelyPaths = TextureInspectorGetLikelyCandidatePaths();
 
-    ImGui::Text(
-        "Ranked from differential-only textures. HIGH/MEDIUM candidates: %zu of %zu.",
-        likelyPaths.size(), gTextureInspectorRankedCandidates.size());
+    ImGui::Text("Ranked from differential-only textures. HIGH/MEDIUM candidates: %zu of %zu.", likelyPaths.size(),
+                gTextureInspectorRankedCandidates.size());
 
     if (ImGui::SmallButton("Copy Likely Resources##TextureInspectorCopyLikelyResources")) {
         std::string joined = TextureInspectorJoinPaths(likelyPaths, false);
@@ -1449,8 +1417,7 @@ static void DrawTextureInspectorRankedCandidates() {
     if (ImGui::SmallButton("Copy Likely Alt Paths##TextureInspectorCopyLikelyAltPaths")) {
         std::string joined = TextureInspectorJoinPaths(likelyPaths, true);
         ImGui::SetClipboardText(joined.c_str());
-        gTextureInspectorLastStatus =
-            "Copied " + std::to_string(likelyPaths.size()) + " ranked likely alt path(s).";
+        gTextureInspectorLastStatus = "Copied " + std::to_string(likelyPaths.size()) + " ranked likely alt path(s).";
     }
 
     ImGui::SameLine();
@@ -1468,12 +1435,10 @@ static void DrawTextureInspectorRankedCandidates() {
         const auto& candidate = gTextureInspectorRankedCandidates[i];
         const std::string reasons = TextureInspectorJoinReasons(candidate.reasons);
 
-        ImGui::Text("%zu. [%s %d] %s", i + 1, candidate.confidence.c_str(),
-                    candidate.score, candidate.path.c_str());
+        ImGui::Text("%zu. [%s %d] %s", i + 1, candidate.confidence.c_str(), candidate.score, candidate.path.c_str());
         ImGui::TextWrapped("Why: %s", reasons.c_str());
 
-        DrawTextureInspectorButtons(
-            candidate.path.c_str(), "RankedCandidate" + std::to_string(i));
+        DrawTextureInspectorButtons(candidate.path.c_str(), "RankedCandidate" + std::to_string(i));
 
         ImGui::Separator();
     }
@@ -1533,8 +1498,7 @@ static void DrawTextureInspectorRuntimeProbe() {
     ImGui::SameLine();
 
     if (ImGui::SmallButton("Use Differential##TextureInspectorUseDifferentialSnapshot")) {
-        if (!gTextureInspectorDifferentialTextures.empty() ||
-            !gTextureInspectorDifferentialDisplayLists.empty()) {
+        if (!gTextureInspectorDifferentialTextures.empty() || !gTextureInspectorDifferentialDisplayLists.empty()) {
             gTextureInspectorUseFrozenRuntimeSnapshot = false;
             gTextureInspectorUseDifferentialSnapshot = true;
             gTextureInspectorLastStatus = "Using differential target result.";
@@ -1563,24 +1527,22 @@ static void DrawTextureInspectorRuntimeProbe() {
     }
 
     ImGui::SetNextItemWidth(180.0f);
-    if (ImGui::SliderInt("Burst capture frames##TextureInspectorBurstFrames",
-                         &gTextureInspectorBurstCaptureFrameCount, 1, 30)) {
+    if (ImGui::SliderInt("Burst capture frames##TextureInspectorBurstFrames", &gTextureInspectorBurstCaptureFrameCount,
+                         1, 30)) {
         if (gTextureInspectorBurstCaptureFrameCount < 1) {
             gTextureInspectorBurstCaptureFrameCount = 1;
         }
     }
 
-    const char* textureInspectorModeLabel = gTextureInspectorUseDifferentialSnapshot
-                                                ? "Differential target"
-                                                : (gTextureInspectorUseFrozenRuntimeSnapshot ? "Frozen snapshot"
-                                                                                             : "Live runtime");
+    const char* textureInspectorModeLabel =
+        gTextureInspectorUseDifferentialSnapshot
+            ? "Differential target"
+            : (gTextureInspectorUseFrozenRuntimeSnapshot ? "Frozen snapshot" : "Live runtime");
     ImGui::Text("Mode: %s", textureInspectorModeLabel);
-    ImGui::Text("Differential baseline: %zu texture(s), %zu display list(s)",
-                gTextureInspectorBaselineTextures.size(),
+    ImGui::Text("Differential baseline: %zu texture(s), %zu display list(s)", gTextureInspectorBaselineTextures.size(),
                 gTextureInspectorBaselineDisplayLists.size());
     ImGui::Text("Differential result: %zu texture(s), %zu display list(s)",
-                gTextureInspectorDifferentialTextures.size(),
-                gTextureInspectorDifferentialDisplayLists.size());
+                gTextureInspectorDifferentialTextures.size(), gTextureInspectorDifferentialDisplayLists.size());
 
     DrawTextureInspectorActorTargetPanel();
 
@@ -1589,8 +1551,7 @@ static void DrawTextureInspectorRuntimeProbe() {
     }
 
     if (gTextureInspectorBurstCaptureActive) {
-        ImGui::Text("Burst capture: ACTIVE - %d frame(s) remaining",
-                    gTextureInspectorBurstCaptureFramesRemaining);
+        ImGui::Text("Burst capture: ACTIVE - %d frame(s) remaining", gTextureInspectorBurstCaptureFramesRemaining);
     } else {
         ImGui::Text("Burst capture: idle");
     }
@@ -1711,7 +1672,7 @@ void DLViewerWindow::DrawElement() {
     ImGui::BeginDisabled(CVarGetInteger(CVAR_SETTING("DisableChanges"), 0));
     ImGui::Text("Texture Inspector MVP: code edit confirmed");
     ImGui::Separator();
-	DrawTextureInspectorRuntimeProbe();
+    DrawTextureInspectorRuntimeProbe();
     // Debounce the search field as listing otr files is expensive
     UIWidgets::PushStyleInput(THEME_COLOR);
     ImGui::PushFont(OTRGlobals::Instance->fontMonoLarger);
