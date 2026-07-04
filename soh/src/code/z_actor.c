@@ -17,6 +17,9 @@
 
 #include "soh/ActorDB.h"
 #include "soh/OTRGlobals.h"
+// Texture Inspector actor draw-scope bridge.
+void TextureInspectorActorDrawScopeBegin(Actor* actor, Gfx* opaStart, Gfx* xluStart);
+void TextureInspectorActorDrawScopeEnd(Actor* actor, Gfx* opaEnd, Gfx* xluEnd);
 
 #include <string.h>
 #include <stdlib.h>
@@ -3112,7 +3115,11 @@ void func_800315AC(PlayState* play, ActorContext* actorCtx) {
                         invisibleActorCounter++;
                     } else {
                         if ((HREG(64) != 1) || ((HREG(65) != -1) && (HREG(65) != HREG(66))) || (HREG(72) == 0)) {
+                            TextureInspectorActorDrawScopeBegin(actor, play->state.gfxCtx->polyOpa.p,
+                                                                play->state.gfxCtx->polyXlu.p);
                             Actor_Draw(play, actor);
+                            TextureInspectorActorDrawScopeEnd(actor, play->state.gfxCtx->polyOpa.p,
+                                                              play->state.gfxCtx->polyXlu.p);
                             actor->isDrawn = true;
                         }
                     }
